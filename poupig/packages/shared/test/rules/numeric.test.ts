@@ -74,8 +74,20 @@ describe('PrecisionRule', () => {
     [1.23, null],
     [1.2, null],
     [1, null],
+    [0, null],
+    [-1.23, null],
+    [-5, null],
     [1.234, 'max.precision'],
+    [-1.234, 'max.precision'],
     ['1.23', 'max.precision'],
+    [null, 'max.precision'],
+    [undefined, 'max.precision'],
     [NaN, 'max.precision'],
   ])('%p → %p', (v, e) => expect(rule.validate(v)).toBe(e));
+
+  test('precisão 0 aceita só inteiros', () => {
+    const r = new PrecisionRule(0);
+    expect(r.validate(5)).toBeNull();
+    expect(r.validate(5.1)).toBe('max.precision');
+  });
 });

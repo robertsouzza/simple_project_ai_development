@@ -27,17 +27,37 @@ describe('CpfRule', () => {
 
 describe('CnpjRule', () => {
   const rule = new CnpjRule();
-  // 04.252.011/0001-10 é um CNPJ matematicamente válido conhecido para testes
+  // 04.252.011/0001-10 e 11.222.333/0001-81 são CNPJs matematicamente
+  // válidos conhecidos para testes.
   test.each<[unknown, string | null]>([
     ['04252011000110', null],
     ['04.252.011/0001-10', null],
+    ['11222333000181', null],
+    ['11.222.333/0001-81', null],
     ['00000000000000', 'invalid.cnpj'],
+    ['11111111111111', 'invalid.cnpj'],
     ['12345678901234', 'invalid.cnpj'],
     ['abc', 'invalid.cnpj'],
+    ['', 'invalid.cnpj'],
     [null, 'invalid.cnpj'],
+    [undefined, 'invalid.cnpj'],
+    [42, 'invalid.cnpj'],
+    [{}, 'invalid.cnpj'],
   ])('%p → %p', (v, e) => expect(rule.validate(v)).toBe(e));
+
   test('primeiro dígito verificador errado', () => {
+    // 1º DV correto é 1; troca pra 0 para falhar no primeiro check
     expect(rule.validate('04252011000100')).toBe('invalid.cnpj');
+  });
+
+  test('segundo dígito verificador errado (primeiro correto)', () => {
+    // 2º DV correto é 0; troca pra 1 para passar no primeiro check e falhar
+    // no segundo
+    expect(rule.validate('04252011000111')).toBe('invalid.cnpj');
+  });
+
+  test('comprimento muito curto após strip', () => {
+    expect(rule.validate('123')).toBe('invalid.cnpj');
   });
 });
 
