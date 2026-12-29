@@ -1,11 +1,13 @@
 import { v4 as uuidv4 } from 'uuid';
 import { ValidationError } from '../error/validation.error';
 
-export interface EntityProps {
+export interface EntityState {
   id?: string;
 }
 
-export abstract class Entity<P extends EntityProps> {
+export type EntityProps = EntityState;
+
+export abstract class Entity<P extends EntityState> {
   public readonly id: string;
   protected readonly props: P;
 
@@ -16,9 +18,15 @@ export abstract class Entity<P extends EntityProps> {
 
   abstract validate(): ValidationError[];
 
-  equals(other: Entity<EntityProps> | null | undefined): boolean {
+  equals(other: Entity<EntityState> | null | undefined): boolean {
     if (other === null || other === undefined) return false;
     if (this === other) return true;
     return this.id === other.id;
+  }
+
+  clone(partial: Partial<P> = {}): this {
+    const merged = { ...this.props, id: this.id, ...partial } as P;
+    const Ctor = this.constructor as new (props: P) => this;
+    return new Ctor(merged);
   }
 }
